@@ -1,0 +1,27 @@
+UNIVERSAL RECORD WORKBENCH 1.0.6 - REMAINING LIMITATIONS
+
+UNIT-TESTED (node tests/test_permissions.mjs 38/38 PASS):
+SMART v1/v2/granular scope recognition; three-way skip reasons
+(no scope / lacks permission / unrecognized format); collection
+history; $operation gating; Patient isolation; URL boundary;
+no-DIRECTORY baseline; fallback planning; scope-gate reasons.
+
+IMPLEMENTED, SYNTAX-CHECKED ONLY (no browser test environment):
+regression fixes (developer exclusion, Patient/ skip, .url gate);
+relationship inventory events; full primitive node inventory;
+decode-error recording; unrecognized-field preservation; unknown-JSON
+term scanning; multi-match raw Find; STU3 decode; module disclosure.
+
+NOT IMPLEMENTED (unchanged from 1.0.5):
+PDF/DOCX/XLSX extraction, OCR, TAR import, ZIP64, regex/field/path
+search modes, complete object-node enumeration (primitives only),
+per-occurrence scanning with content hashes, relationship
+classification beyond .reference edges, pre-execution plan
+accounting with lifecycle states, developer lifecycle reconciliation,
+401 pause-with-queue-preservation (halt remains intentional),
+pagination completeness reports, export profiles, transactional
+storage, streaming/Web Workers, engines/ restructure, dedicated
+research/measurement retrieval module (terms-only coverage).
+
+NOT PERFORMED: live Cooper retrieval, real OAuth, browser end-to-end
+(tests/test_browser.py needs Chromium/Playwright).

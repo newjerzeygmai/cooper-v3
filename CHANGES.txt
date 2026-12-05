@@ -1,28 +1,58 @@
-UNIVERSAL RECORD WORKBENCH 1.0.3 - 5 December 2026
-ALL HARDCODED BLOCKS REMOVED
+UNIVERSAL RECORD WORKBENCH 1.0.6 - 5 December 2026
+AUDIT-DRIVEN REPAIR BUILD (38/38 unit tests pass; node tests/test_permissions.mjs)
 
-1. core.js: hardcoded DIRECTORY list (13 resource types) removed. Broad
-   baseline now searches every advertised type with a granted patient
-   search scope, including directory/terminology and research types.
-2. offline.js: hidden 8-type exclusion removed from API audit proposed
-   retrieval tests.
-3. offline.js: architecture proposals no longer skip Patient/ references.
-4. offline.js: hardcoded architecture field regex removed; field
-   collection is now driven solely by the editable module field list.
-5. offline.js: medical decoding no longer requires a hardcoded set of
-   content types; any inline base64 attachment data is decoded and
-   term-searched.
-6. retrieve.js: .url fields are no longer gated to attachment/content
-   paths during reference following; all .url and .reference values go
-   through the same server-boundary validation.
-7. modules/05-investigation.json: hardcoded 12-term keyword list
-   removed (empty terms array); add your own terms in the module editor.
-8. tests/test_browser.py: Organization and ResearchStudy asserted as
-   searched during baseline.
+CRITICAL REGRESSION FIX vs 1.0.5
+The 1.0.5 build accidentally reintroduced three previously removed
+blocks because it was rebuilt from original sources. All are confirmed
+removed again and covered by tests:
+1. Developer Analyzer 8-type exclusion (Practitioner, PractitionerRole,
+   Organization, Location, Group, Endpoint, ValueSet, ConceptMap) -
+   proposed retrieval tests no longer exclude any type.
+2. Patient/ skip in architecture proposed linked requests.
+3. .url attachment/content path gate in follow() - all .url and
+   .reference values are now validated and followed.
 
-INTENTIONAL SAFEGUARDS UNCHANGED: same-origin HTTPS, different-patient
-request/response blocking, GET-only, read-only patient scopes, 401/429
-stops, expired-token stop, session separation, pagination cycle
-protection, TAR 8 GB format maximum, ZIP32 import support. # and urn:
-references remain skipped because they are not fetchable URLs (contained
-resources are already inline in saved responses).
+AUDIT POINT FIXES
+3. Granular SMART v2 scopes: ?query constraints are stripped before
+   matching, so 'patient/Measure.rs?category=x' grants Measure search.
+   planBaseline now distinguishes three skip reasons: no scope, granted
+   scope lacking search permission, and unrecognized/nonstandard scope
+   format. Verified by unit tests.
+2. fallbackTypes extended from 27 to 40 (adds Measure, MeasureReport,
+   Library, Group, Endpoint, OrganizationAffiliation, HealthcareService,
+   ConceptMap, ValueSet, CodeSystem, Binary, Contract, Substance).
+4. Reference discovery: canonical/URI/identifier relationships
+   (valueUri, valueUrl, valueCanonical, canonical, instantiatesCanonical,
+   instantiatesUri, library, fullUrl, meta.source, meta.profile,
+   identifier.system/value) are now inventoried as
+   'discovered-relationship' events even when not fetchable URLs.
+5. Architecture inventory: out.nodes now records EVERY primitive value
+   (string, number, boolean) with path and type, regardless of the
+   configured field list; the configured list controls the fields view
+   and edges only. meta.versionId, coding.code, identifier.value,
+   extension values etc. are all captured.
+6. Investigation terms extended with the research-term list
+   (ResearchStudy, ResearchSubject, Measure, MeasureReport, Library,
+   IRB, OnCore, REDCap, eReg, Protocol, Sponsor, Investigator,
+   Enrollment, Eligibility, Stratifier, EvaluatedResource, AuditEvent,
+   Provenance, CopyIndicator, Attestation, data-absent-reason,
+   ce-encounter-id, and more). Warning: short generic terms produce
+   many ordinary matches.
+7. Silent omissions: unrecognized legacy export fields preserved as
+   'unrecognized-field' events; Base64 decode failures recorded in
+   out.decodeErrors instead of silent catch; unknown JSON without
+   resourceType is term-scanned on the medical page; Find records ALL
+   match locations per raw response (up to 1000), not just the first;
+   summary now reports nodes, bundles, operationOutcomes and
+   decodeErrors counts.
+
+RETAINED FROM 1.0.5: scope reporting fields (requestedScope,
+returnedScope, effectiveScope, scopeInterpretation with UNCONFIRMED
+label), collection history, $operation gating, configurable fallback
+baseline, follow() retry pass, completion states, module-revision
+disclosure, Bundle/OperationOutcome capture, STU3 Binary.content,
+event-whitelist removal.
+
+NOT IMPLEMENTED: see LIMITATIONS.txt (document parsers, OCR, ZIP64,
+TAR import, engines/ restructure, request-lifecycle accounting,
+401 pause-with-queue, streaming, transactional storage, regex search).

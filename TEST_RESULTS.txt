@@ -1,0 +1,13 @@
+TEST RESULTS - 1.0.6 - 2026-12-05 (build environment)
+
+SYNTAX: node --check core.js PASS; retrieve.js PASS; offline.js PASS
+UNIT: node tests/test_permissions.mjs -> RESULT pass=38 fail=0
+  New vs 1.0.5: granular scope grants search; granular wildcard;
+  granular-without-permission still false; requested granular accepted;
+  three-way baseline skip reasons (no scope / lacks permission /
+  unrecognized format).
+SYNTAX: python -m py_compile tests/test_browser.py PASS (asserts 18
+  resource types searched incl. Measure, MeasureReport, Library, Binary,
+  Contract and all previously excluded types).
+NOT RUN: browser end-to-end, live Cooper, real OAuth.
+Simulated/build tests only, per specification's verification rule.
