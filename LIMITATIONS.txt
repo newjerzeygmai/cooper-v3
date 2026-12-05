@@ -1,20 +1,10 @@
-UNIVERSAL RECORD WORKBENCH 1.0.9 - REMAINING LIMITATIONS
-
-UNIT-TESTED (39/39, run against packaged copies): SMART v1/v2/
-granular scopes; three-way baseline skip reasons; collection
-history; $operation gating; patient isolation; URL boundary;
-no-DIRECTORY baseline; fallback planning.
-
-IMPLEMENTED, SYNTAX-CHECKED ONLY (no browser environment here):
-error banners; robust discovery; completion states; follow() retry
-pass; relationship inventory; primitive node inventory; decode
-errors; multi-match Find; STU3 decode; cache-busting URLs.
-
-NOT IMPLEMENTED: PDF/DOCX/XLSX extraction, OCR, TAR import,
-ZIP64, regex search modes, per-occurrence scanning with hashes,
-request-lifecycle accounting, 401 pause-with-queue, streaming,
-transactional storage, engines/ restructure, parameter-combination
-proposals, reference-driven candidate promotion.
-
-NOT PERFORMED: live Cooper retrieval, real OAuth, browser
-end-to-end (tests/test_browser.py needs Chromium/Playwright).
+VERSION 1.0.7 — REMAINING LIMITATIONS / SAFEGUARDS
+- No live Cooper login or retrieval verified. Browser synthetic test attempted and blocked by environment navigation policy (ERR_BLOCKED_BY_ADMINISTRATOR). Unit tests are not browser tests.
+- Actual granted patient authorization remains enforced. HTTPS same-service destination, patient isolation, read-only GET transport and non-approved operation restrictions remain. HTTP 401/429 stop the run; server rate limits are respected. No unauthorized writes or access bypass. Granular-scope support is conservative: exact search constraints, not arbitrary logical implication or constrained instance reads; continuation links may not satisfy local checks. Unknown scope syntax is reported.
+- Baseline includes advertised, configured and individually granted resource names; unadvertised/unconfigured types cannot be inferred solely from a wildcard grant. No full external FHIR resource catalog bundled. Existing saved local module revisions may override packaged defaults; disclosed in UI, not overwritten. Add any legitimate resource or search in editable module, subject to authorization.
+- Reference traversal remains best effort; all-node offline inventory is broader than network traversal. Not every structural URI is a fetchable FHIR reference. Only valid authorized same-service destinations are sent. External URLs remain evidence, not rewritten to local paths.
+- Full per-request ID lifecycle reconciliation, transactional counters, retry/backoff/resume queue, full pagination integrity report, and comprehensive network-error retries are not implemented. Plan records and not-executed events improve accounting but do not guarantee completeness after crash/storage failure. Reference follower still has limited retry behavior.
+- PDF text, Office document extraction, image OCR, ZIP64, encrypted/multidisk ZIP, advanced TAR formats not implemented. Unsupported files are reported; original files remain untouched. Standard TAR regular-member import added. No new external dependencies.
+- Offline analysis may duplicate findings across wrapper and nested resource paths; occurrence counts reflect resource index occurrences. Find is literal case-insensitive (no regex mode), searches original imported JSON and decoded raw HTTP text; inline attachment decoding is partial and not a complete document parser. Some legacy export formats may require adaptation. Full raw originals are separate from attachment extraction.
+- Browser memory/storage limits, standard TAR individual member size limit, preview pagination (50 events, 120000 raw characters, 50 initial findings and 200 Find hits). Preview limits are not intended to cap full exports. Large analysis remains memory-based, not streaming. No quota preflight. No arbitrary resource-name or keyword denylist identified in revised proposal engine.
+- No full exhaustive test of every data format or code path. Existing four workspaces and storage retained. See RESTRICTION_INVENTORY.json for known checks.
