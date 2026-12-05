@@ -1,0 +1,1 @@
+{"schema":"record-workbench/module-v1","target":"developer","id":"developer","name":"API audit","notes":"Audit exact submitted URLs, parameters, lifecycle, HTTP codes, OperationOutcome, mixed records and diagnostics, and advertised operations versus attempts."}

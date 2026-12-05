@@ -1,0 +1,1 @@
+{"schema":"record-workbench/module-v1","target":"retrieval","id":"identifier-tests","name":"Identifier experiments — editable","system":"any","values":{"resourceId":"REPLACE_WITH_RETURNED_ID"},"steps":[{"path":"Observation/${resourceId}"}],"notes":"Add separate steps for each known ID; no automatic filters on broad collection."}
