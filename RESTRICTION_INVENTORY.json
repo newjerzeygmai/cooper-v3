@@ -1,6 +1,6 @@
 {
   "format": "restriction-inventory-v1",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "generated": "2026-12-05",
   "note": "Every remaining validation rule, filter, limit and stop condition, with source, reason and effect. Verified against the shipped files by automated scan.",
   "restrictions": [
@@ -53,7 +53,7 @@
       "id": "R6",
       "file": "core.js",
       "function": "planBaseline",
-      "rule": "A type is baseline-searched only if the granted scope permits search; granular constraints are honored; unrecognized scope formats produce a distinct reason",
+      "rule": "A type is baseline-searched only if the granted scope permits search; granular constraints honored; unrecognized scope formats produce a distinct reason",
       "reason": "Grant-driven; explicit diagnostics",
       "effect": "Three distinct skip reasons: no scope / lacks permission / unrecognized format",
       "intentional": true
@@ -107,7 +107,7 @@
       "id": "R12",
       "file": "offline.js",
       "function": "zipFiles",
-      "rule": "ZIP import: single-disk ZIP32 stored/defflate only",
+      "rule": "ZIP import: single-disk ZIP32 stored/deflate only",
       "reason": "ZIP64 not implemented",
       "effect": "ZIP64/encrypted must be extracted locally; explicit error",
       "intentional": false
@@ -135,7 +135,7 @@
       "file": "offline.js",
       "function": "scanResource/ingest",
       "rule": "Bundle/OperationOutcome captured as metadata; nested resources scanned once at top level; duplicate occurrences deduplicated (counts kept, single scan)",
-      "reason": "Avoids double-scanning; occurrence layer not per-occurrence (spec point 13)",
+      "reason": "Avoids double-scanning; occurrence layer not per-occurrence",
       "effect": "Bundle metadata, OO issues, occurrence counts preserved",
       "intentional": false
     },
@@ -170,9 +170,9 @@
       "id": "R19",
       "file": "retrieve.js",
       "function": "discover",
-      "rule": "SMART discovery uses the configured base only",
-      "reason": "Same-service boundary",
-      "effect": "No third-party discovery endpoints",
+      "rule": "SMART discovery uses the configured base only, 20-second timeout, /metadata tried with and without Epic-Client-ID header",
+      "reason": "Same-service boundary; robustness against indefinite hang",
+      "effect": "Failed discovery reports each attempt's status or error",
       "intentional": true
     },
     {
@@ -181,8 +181,17 @@
       "function": "find",
       "rule": "Raw-body search covers saved local runs, not imported raw files; max 1000 match locations per response",
       "reason": "Imported file text not retained in result; bounded per-response matching",
-      "effect": "Imported text files are searched via the medical term scan instead",
+      "effect": "Imported text files searched via the medical term scan instead",
       "intentional": false
+    },
+    {
+      "id": "R21",
+      "file": "all four HTML pages",
+      "function": "error banner",
+      "rule": "Uncaught errors and unhandled promise rejections displayed in the page status line",
+      "reason": "Diagnostic visibility added in 1.0.7",
+      "effect": "Script-load and runtime failures are always visible",
+      "intentional": true
     }
   ]
 }

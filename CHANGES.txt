@@ -1,58 +1,35 @@
-UNIVERSAL RECORD WORKBENCH 1.0.6 - 5 December 2026
-AUDIT-DRIVEN REPAIR BUILD (38/38 unit tests pass; node tests/test_permissions.mjs)
+UNIVERSAL RECORD WORKBENCH 1.0.7 - 5 December 2026
+CONNECT-BUTTON DIAGNOSTIC AND ROBUSTNESS BUILD (38/38 unit tests pass)
 
-CRITICAL REGRESSION FIX vs 1.0.5
-The 1.0.5 build accidentally reintroduced three previously removed
-blocks because it was rebuilt from original sources. All are confirmed
-removed again and covered by tests:
-1. Developer Analyzer 8-type exclusion (Practitioner, PractitionerRole,
-   Organization, Location, Group, Endpoint, ValueSet, ConceptMap) -
-   proposed retrieval tests no longer exclude any type.
-2. Patient/ skip in architecture proposed linked requests.
-3. .url attachment/content path gate in follow() - all .url and
-   .reference values are now validated and followed.
+NEW IN 1.0.7 (connect troubleshooting)
+1. Global error banners on all four pages: script-load failures,
+   uncaught errors and unhandled promise rejections now appear in
+   the page status line ('Application error: ...') instead of
+   failing silently.
+2. Robust SMART discovery (ported from the proven standalone 1.0.1
+   build): /metadata is tried WITH the Epic-Client-ID header and
+   again WITHOUT it; .well-known/smart-configuration is the
+   fallback; every attempt has a 20-second timeout (previously the
+   connect step could hang forever with no message); all attempts
+   and their statuses are written to the authorization details panel.
+3. Clearer discovery failure message pointing to the Network tab
+   and server base URL.
 
-AUDIT POINT FIXES
-3. Granular SMART v2 scopes: ?query constraints are stripped before
-   matching, so 'patient/Measure.rs?category=x' grants Measure search.
-   planBaseline now distinguishes three skip reasons: no scope, granted
-   scope lacking search permission, and unrecognized/nonstandard scope
-   format. Verified by unit tests.
-2. fallbackTypes extended from 27 to 40 (adds Measure, MeasureReport,
-   Library, Group, Endpoint, OrganizationAffiliation, HealthcareService,
-   ConceptMap, ValueSet, CodeSystem, Binary, Contract, Substance).
-4. Reference discovery: canonical/URI/identifier relationships
-   (valueUri, valueUrl, valueCanonical, canonical, instantiatesCanonical,
-   instantiatesUri, library, fullUrl, meta.source, meta.profile,
-   identifier.system/value) are now inventoried as
-   'discovered-relationship' events even when not fetchable URLs.
-5. Architecture inventory: out.nodes now records EVERY primitive value
-   (string, number, boolean) with path and type, regardless of the
-   configured field list; the configured list controls the fields view
-   and edges only. meta.versionId, coding.code, identifier.value,
-   extension values etc. are all captured.
-6. Investigation terms extended with the research-term list
-   (ResearchStudy, ResearchSubject, Measure, MeasureReport, Library,
-   IRB, OnCore, REDCap, eReg, Protocol, Sponsor, Investigator,
-   Enrollment, Eligibility, Stratifier, EvaluatedResource, AuditEvent,
-   Provenance, CopyIndicator, Attestation, data-absent-reason,
-   ce-encounter-id, and more). Warning: short generic terms produce
-   many ordinary matches.
-7. Silent omissions: unrecognized legacy export fields preserved as
-   'unrecognized-field' events; Base64 decode failures recorded in
-   out.decodeErrors instead of silent catch; unknown JSON without
-   resourceType is term-scanned on the medical page; Find records ALL
-   match locations per raw response (up to 1000), not just the first;
-   summary now reports nodes, bundles, operationOutcomes and
-   decodeErrors counts.
+RETAINED FROM 1.0.6
+- Developer Analyzer 8-type exclusion REMOVED (regression fix,
+  scan-verified: zero occurrences of those type names in offline.js)
+- Patient/ proposal skip removed; .url attachment gate removed
+- Granular SMART v2 scopes; three-way baseline skip reasons
+- 40-type configurable fallback baseline; relationship inventory
+  events; full primitive node inventory; decode-error recording;
+  unrecognized-field preservation; multi-match raw Find;
+  STU3 Binary.content; event-whitelist removal; module-revision
+  disclosure; scope reporting fields with UNCONFIRMED label.
 
-RETAINED FROM 1.0.5: scope reporting fields (requestedScope,
-returnedScope, effectiveScope, scopeInterpretation with UNCONFIRMED
-label), collection history, $operation gating, configurable fallback
-baseline, follow() retry pass, completion states, module-revision
-disclosure, Bundle/OperationOutcome capture, STU3 Binary.content,
-event-whitelist removal.
-
-NOT IMPLEMENTED: see LIMITATIONS.txt (document parsers, OCR, ZIP64,
-TAR import, engines/ restructure, request-lifecycle accounting,
-401 pause-with-queue, streaming, transactional storage, regex search).
+CONNECT CHECKLIST IF IT STILL FAILS
+- Header must show 1.0.7 (old files cached otherwise; Ctrl+Shift+R)
+- App must be open at the exact HTTPS redirect URL registered in
+  Epic (not file://, not a different folder)
+- Client ID field must be filled
+- Read the 'Application error:' line and the connection status;
+  with 1.0.7 the exact failure is always visible
