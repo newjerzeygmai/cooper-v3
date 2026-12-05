@@ -1,17 +1,15 @@
-Actual verification — 1.0.7
-Syntax checks:
-PASS core.js
-PASS developer-audit.js
-PASS offline.js
-PASS retrieve.js
-RESULT pass=31 fail=0
-Developer Analyzer tests passed: all named prior exclusions, unknown types, configured types, attempted types, skip/failure, raw errors, legacy input, repeated parameters, both snapshots, repeated matches and 700 candidates/1400 matches.
-Repair tests passed: baseline candidates, constrained/unknown scopes, original reference destinations, historical variants, nested JSON fields, duplicate occurrences, Bundle/OperationOutcome, unknown JSON, raw-response Find.
-PASS Python fixture compilation
-Browser smoke test: attempted; blocked at https://localhost:8765/ with net::ERR_BLOCKED_BY_ADMINISTRATOR. No browser or live Cooper pass claimed.
+TEST RESULTS - 1.2.0 - 2026-12-05
 
-Actual verification — 1.0.8 connection patch
-PASS node --check for all four JS modules and four inline HTML module loaders.
-PASS 31/31 permission tests, developer and repair regression suites.
-Browser smoke test attempted: blocked by environment at https://localhost:8765/ (net::ERR_BLOCKED_BY_ADMINISTRATOR). No live login verification.
-Live public HTML displayed 1.0.7 when checked; deployed JavaScript bytes were not accessible. Cause of deployment mismatch/cache is not confirmed.
+All checks run AFTER final writes, against the packaged copies.
+
+SYNTAX (packaged): core.js PASS; retrieve.js PASS; offline.js PASS
+UNIT (packaged): pass=13 fail=0 (server-decides suite)
+STRING SCAN: checkRequestedScopes, allowedScope, DIRECTORY,
+  otherPatient, 'Outside authorized FHIR service', 'Only FHIR GET
+  search', 'Different patient', 'privacy-stop' -> ZERO occurrences
+  in core.js and retrieve.js
+SYNTAX: python -m py_compile tests/test_browser.py PASS
+CONFIG: config.json followAllUrls=true, pause429Seconds=30
+CAUGHT DURING BUILD: broken test file (odd quote) and requestURL
+  export swallowed by removal surgery - both fixed before packaging.
+NOT RUN: browser end-to-end, live Cooper, real OAuth.

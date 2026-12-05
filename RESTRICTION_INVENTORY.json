@@ -1,229 +1,152 @@
 {
   "format": "restriction-inventory-v1",
-  "version": "1.0.7",
+  "version": "1.2.0",
   "generated": "2026-12-05",
-  "note": "Known safeguards, validation rules and limitations after targeted fixes. Not a proof of exhaustive coverage. No resource-name denylist found in the candidate engine. Configured seeds are not a whitelist.",
+  "note": "Server-decides edition. Only protocol requirements and mechanical necessities remain in code; all content decisions are Epic's server's or yours via files.",
   "restrictions": [
     {
       "id": "R1",
-      "file": "core.js",
-      "function": "checkRequestedScopes",
-      "rule": "Recognizes SMART patient scopes including query-constrained forms. Non-patient or unrecognized requested formats rejected explicitly.",
-      "reason": "Read-only patient app; SMART patient context",
-      "effect": "Other scope syntax is rejected with an explicit message",
+      "file": "retrieve.js",
+      "function": "cfg/validateRedirect",
+      "rule": "OAuth redirect must match the registered HTTPS redirect URI; PKCE and state used",
+      "reason": "SMART/OAuth protocol - Epic rejects login without it (not app policy)",
+      "effect": "Login works with Epic",
       "intentional": true
     },
     {
       "id": "R2",
-      "file": "core.js",
-      "function": "requestURL",
-      "rule": "Same-origin HTTPS FHIR paths only; no credentials in URL",
-      "reason": "Token and patient-data protection",
-      "effect": "External destinations cannot receive requests or tokens",
+      "file": "retrieve.js",
+      "function": "receive",
+      "rule": "HTTP 401 halts; HTTP 429 pauses (Retry-After honored, capped 300s) and retries once",
+      "reason": "Dead token cannot be retried; rate limit is the server's instruction",
+      "effect": "Clear stop/pause messages; rate-limit-pause events recorded",
       "intentional": true
     },
     {
       "id": "R3",
-      "file": "core.js",
-      "function": "requestURL",
-      "rule": "GET search/read/history and authenticated Patient/$everything only; other $operations gated",
-      "reason": "Operations can have side effects or write semantics; not verifiable as read-only generically",
-      "effect": "$operations other than $everything require explicit verification and are rejected with a reason",
+      "file": "retrieve.js",
+      "function": "receive/pages",
+      "rule": "Expired token stops; pagination URLs visited once",
+      "reason": "Token validity; loop protection",
+      "effect": "Reconnect required",
       "intentional": true
     },
     {
       "id": "R4",
       "file": "core.js",
       "function": "requestURL",
-      "rule": "Different patient ID or patient parameter blocked",
-      "reason": "Patient isolation",
-      "effect": "Requests referencing another patient are refused",
+      "rule": "Embedded credentials in URLs rejected",
+      "reason": "Mechanical: malformed URLs",
+      "effect": "Error surfaced",
       "intentional": true
     },
     {
       "id": "R5",
-      "file": "core.js",
-      "function": "otherPatient + retrieve.js receive",
-      "rule": "Responses containing an explicit different-patient identity stop the task and are not saved",
-      "reason": "Privacy; unrelated-patient material must not be collected",
-      "effect": "Run stops; event recorded",
+      "file": "retrieve.js",
+      "function": "follow",
+      "rule": "Non-URL strings are not fetched; all URL-like values attempted per config.followAllUrls (default ON)",
+      "reason": "Not addresses vs addresses - mechanical, not curation",
+      "effect": "Everything URL-like attempted or inventoried",
       "intentional": true
     },
     {
       "id": "R6",
       "file": "core.js",
-      "function": "planBaseline",
-      "rule": "Union of advertised, configured and individually granted types. Actual requests still require a matching patient search scope; constrained searches require matching explicit query constraints.",
-      "reason": "Grant-driven; avoids guaranteed 403s",
-      "effect": "Ungranted types are skipped with reason 'No granted patient search scope'",
+      "function": "tarHeader",
+      "rule": "TAR member size 8 GB max",
+      "reason": "TAR format limit",
+      "effect": "JSONL export for larger",
       "intentional": true
     },
     {
       "id": "R7",
-      "file": "retrieve.js",
-      "function": "receive",
-      "rule": "HTTP 401 or 429 halts the task",
-      "reason": "Reauthorization and server rate-limit respect",
-      "effect": "Task stops with message; no automatic evasion",
-      "intentional": true
+      "file": "offline.js",
+      "function": "zipFiles",
+      "rule": "ZIP32 single-disk only",
+      "reason": "ZIP64 not implemented",
+      "effect": "Extract locally; explicit error",
+      "intentional": false
     },
     {
       "id": "R8",
-      "file": "retrieve.js",
-      "function": "receive/pages",
-      "rule": "Expired token stops; pagination URLs visited once (cycle protection)",
-      "reason": "Credential validity; infinite-loop protection",
-      "effect": "Reconnect required; cycles are skipped and logged",
-      "intentional": true
+      "file": "core.js",
+      "function": "exportAttachments",
+      "rule": "Attachment TAR 2xx bodies only",
+      "reason": "Export profiles not implemented",
+      "effect": "Non-2xx in JSONL only",
+      "intentional": false
     },
     {
       "id": "R9",
-      "file": "retrieve.js",
-      "function": "ensureRun",
-      "rule": "One patient session per run; runs cannot be combined",
-      "reason": "Provenance and patient isolation",
-      "effect": "New session requires fresh run",
-      "intentional": true
+      "file": "offline.js",
+      "function": "readFile",
+      "rule": "Text extensions read as text; other binaries SHA-256 inventoried",
+      "reason": "No document parsers/OCR",
+      "effect": "PDF/image text not searched",
+      "intentional": false
     },
     {
       "id": "R10",
-      "file": "retrieve.js",
-      "function": "follow",
-      "rule": "Reference-shaped values and additional URI/canonical paths are considered. Contained/URN, non-instance, out-of-service and unauthorized values are reported as unresolved. Automatic traversal is not a universal URL crawler.",
-      "reason": "Not fetchable URLs; contained resources are already inline in saved responses",
-      "effect": "Unresolvable references are logged, never silently fetched",
-      "intentional": true
+      "file": "offline.js",
+      "function": "scanResource/ingest",
+      "rule": "Bundle/OO as metadata; nested scanned once; duplicates deduplicated",
+      "reason": "Avoid double-scanning",
+      "effect": "Metadata and counts preserved",
+      "intentional": false
     },
     {
       "id": "R11",
-      "file": "core.js",
-      "function": "tarHeader",
-      "rule": "TAR member size limited to 8 GB (standard TAR format)",
-      "reason": "Format limit, not application policy",
-      "effect": "Larger single files must use the JSONL export",
-      "intentional": true
+      "file": "offline.js",
+      "function": "analyze",
+      "rule": "In-browser memory only",
+      "reason": "No streaming/workers",
+      "effect": "Memory bound; errors surfaced",
+      "intentional": false
     },
     {
       "id": "R12",
-      "file": "offline.js",
-      "function": "zipFiles",
-      "rule": "ZIP import supports single-disk ZIP32 stored/deflate only; no encrypted or ZIP64 members",
-      "reason": "Not implemented in this build",
-      "effect": "ZIP64/encrypted archives must be extracted locally first; explicit error shown",
-      "intentional": false
+      "file": "retrieve.js/offline.js",
+      "function": "ledger/preview",
+      "rule": "Ledger 50/page; preview 120k chars; find 200",
+      "reason": "Display only",
+      "effect": "No data loss",
+      "intentional": true
     },
     {
       "id": "R13",
       "file": "core.js",
-      "function": "exportAttachments",
-      "rule": "Attachment TAR examines all saved HTTP response statuses; extraction still depends on recognized inline data/content or non-JSON body.",
-      "reason": "Not implemented in this build (spec point 28)",
-      "effect": "Non-2xx bodies remain available in the JSONL export only",
+      "function": "db/put",
+      "rule": "No transactional counters or quota pre-check",
+      "reason": "Not implemented",
+      "effect": "Storage errors stop task",
       "intentional": false
     },
     {
       "id": "R14",
       "file": "offline.js",
-      "function": "readFile",
-      "rule": "Text formats supported; other binaries are inventoried with SHA-256 and explicit not-text-extracted diagnostic.",
-      "reason": "No PDF/DOCX/XLSX parsers or OCR in this build (spec point 17)",
-      "effect": "PDF and image text is not searched; originals preserved unchanged",
+      "function": "find",
+      "rule": "Raw-body search saved runs only; max 1000 matches per response",
+      "reason": "Bounded matching",
+      "effect": "Imported files via term scan",
       "intentional": false
     },
     {
       "id": "R15",
-      "file": "offline.js",
-      "function": "scanResource",
-      "rule": "All JSON nodes in scanned resources including Bundle and OperationOutcome are inventoried. Nested resources may also be indexed separately; repeated scan paths can overlap.",
-      "reason": "Avoids double-scanning bundle entries; partial implementation of spec points 11/13",
-      "effect": "Bundle-level metadata preserved; nested occurrences counted once",
-      "intentional": false
+      "file": "all HTML pages",
+      "function": "error banner + versioned asset URLs",
+      "rule": "Errors displayed; assets load with ?v= query",
+      "reason": "Diagnostics and cache safety",
+      "effect": "No silent failures; no stale caches",
+      "intentional": true
     },
     {
       "id": "R16",
-      "file": "offline.js",
-      "function": "analyze",
-      "rule": "Analysis runs in browser memory; no Web Workers or streaming",
-      "reason": "Not implemented in this build (spec point 32)",
-      "effect": "Very large runs may exhaust memory; errors are surfaced, not truncated silently",
-      "intentional": false
-    },
-    {
-      "id": "R17",
-      "file": "retrieve.js/offline.js",
-      "function": "ledger/preview",
-      "rule": "Ledger shows 50 events per page; response preview 120,000 characters; find preview 200 matches",
-      "reason": "Display responsiveness only; all data remains in exports",
-      "effect": "Pagination controls; downloads contain everything",
+      "file": "modules/*.json + config.json",
+      "function": "module/config loading",
+      "rule": "fallbackTypes, term lists, followAllUrls and 429 pause are in editable files, not code",
+      "reason": "User-controlled configuration",
+      "effect": "Changes apply at next load",
       "intentional": true
-    },
-    {
-      "id": "R18",
-      "file": "core.js",
-      "function": "db/put",
-      "rule": "IndexedDB storage is not transactional across run counters; no quota pre-check",
-      "reason": "Not implemented in this build (spec point 29)",
-      "effect": "Storage interruption stops the task with an error; counters may lag saved events",
-      "intentional": false
-    },
-    {
-      "id": "R19",
-      "file": "retrieve.js",
-      "function": "discover",
-      "rule": "SMART discovery requests use the configured base only",
-      "reason": "Same-service boundary",
-      "effect": "No third-party discovery endpoints",
-      "intentional": true
-    },
-    {
-      "id": "D1",
-      "file": "developer-audit.js",
-      "function": "createDeveloperAnalyzer",
-      "rule": "Syntactically valid advertised, observed, configured, planned and reference-derived types; exact reference destinations and previously observed parameterized searches can be proposed. No fixed count cap.",
-      "effect": "Invalid configured names/unclassified paths are reported; no resource-name denylist or count cap. No claim of support or permission.",
-      "intentional": true
-    },
-    {
-      "id": "D2",
-      "file": "developer-audit.js",
-      "function": "findDeveloper",
-      "rule": "Literal case-insensitive all-occurrence search of original source JSON keys/values and decoded HTTP response text; not a complete binary-document extractor.",
-      "effect": "No fixed match cap; arbitrary binary document extraction and regex not implemented.",
-      "intentional": false
-    },
-    {
-      "id": "D3",
-      "file": "offline.js",
-      "function": "readFile/zipFiles",
-      "rule": "Unsupported/corrupt archives or document formats cannot be fully parsed",
-      "effect": "Errors or file inventory retained; extract supported JSON/JSONL locally; original files unchanged.",
-      "intentional": false
-    },
-    {
-      "id": "D4",
-      "file": "offline.js",
-      "function": "analyze/find",
-      "rule": "50 initial events / 200 Find matches previewed; full candidate inventory and downloads unbounded by these preview sizes",
-      "effect": "Presentation only; browser memory limits still apply.",
-      "intentional": true
-    },
-    {
-      "id": "R20",
-      "file": "core.js",
-      "function": "scopeDecision",
-      "rule": "Granular search requires exact explicit constraint parameters; constrained instance reads are not automatically authorized.",
-      "reason": "Do not broaden granted patient authorization.",
-      "effect": "Some valid constrained requests, including opaque continuation links, may be skipped with a diagnostic.",
-      "intentional": true
-    },
-    {
-      "id": "R21",
-      "file": "offline.js",
-      "function": "tarFiles",
-      "rule": "Standard TAR regular files supported; special/PAX/GNU member formats not fully implemented.",
-      "reason": "Basic native TAR compatibility.",
-      "effect": "Unsupported members reported.",
-      "intentional": false
     }
   ]
 }

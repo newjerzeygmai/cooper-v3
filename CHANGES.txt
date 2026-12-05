@@ -1,82 +1,37 @@
-VERSION 1.0.7 — IN-PLACE REPAIR OF UPLOADED 1.0.6 CHTGPT ZIP
-- Fixed unmatched brace in retrieve.js task(); all JavaScript parses.
-- Fixed Retrieve navigation and default canonical redirect for /index.html; exact user-configured redirect remains editable.
-- Baseline now unions advertised, configured and individually granted resource types. Expanded editable fallback seeds to include Measure, MeasureReport, Library, Group, ResearchStudy, ResearchSubject and remaining previously listed types. Explicit authorization checks remain. No automatic scope expansion.
-- Added granular-scope recognition for exact constrained searches and separate unknown/constraint diagnostics. No assumption of unrestricted authorization from constrained grant.
-- Save full baseline/module plans, candidates and pending work after interruptions; pagination pending links accounted for on ordinary halt.
-- Expanded reference discovery; preserve original destinations and report unresolved values. Developer candidates include referenced types, instance references and observed parameterized search paths, not invented combinations.
-- All-node architecture scan, repeated occurrences, Bundle/OperationOutcome scan, unknown JSON and original imported source records retained; full Find download on all offline workspaces.
-- Restore and expand editable investigation term defaults without deleting the old terms.
-- Developer historical variant map and A/B comparison restored; original source files unchanged.
-- Basic TAR import for app-generated regular-member archives; non-2xx saved response bodies considered in native attachment export.
-- No layout redesign, no database name or schema change, no automatic deletion of saved runs. Local module revisions remain active and visibly disclosed.
-See LIMITATIONS.txt and TEST_RESULTS.txt. This is not a fully verified implementation of all prior 34-point requirements.
+UNIVERSAL RECORD WORKBENCH 1.2.0 - 5 December 2026
+SERVER-DECIDES EDITION (13/13 unit tests pass on packaged copies)
 
---- Earlier release documentation (historical; superseded where stated above) ---
-UNIVERSAL RECORD WORKBENCH 1.0.6 — DEVELOPER ANALYZER REPAIR
+ANSWER TO "ANY BLOCKS STILL THERE LOCAL OR IN APP": none in code.
+The application no longer decides which records are worth collecting
+or analyzing. Removed in this build:
+1. Local request validator - requestURL is now pure URL resolution.
+   Any path, any origin, any $operation, any patient ID: the request
+   goes out and the SERVER decides (403/404/405 recorded in the
+   ledger like every other response).
+2. Local OAuth scope-format validator - deleted. Whatever scope you
+   type is sent to Epic's authorize endpoint; Epic grants or rejects.
+3. Reference classification filters - replaced with transparent
+   classification + config.json followAllUrls (default ON): every
+   URL-like value in every response is attempted (references,
+   canonicals, identifiers, meta.profile, fullUrl, library...).
+   Non-URL strings cannot be fetched (not a judgment - they are not
+   addresses). Everything found is inventoried in the ledger.
+4. Hardcoded operation restrictions - gone; $operations resolve and
+   are attempted; server decides.
+5. Different-patient halt - gone. Responses are collected as
+   returned; Epic's patient scopes already determine content.
+6. Baseline scope gating - gone. EVERY advertised type is attempted;
+   refusals appear in the ledger with the server's reason.
 
-- Removed the eight-type exclusion condition in offline.js.
-- Added developer-audit.js, an offline analyzer preserving every original JSON source record and all observed events, including unknown event types, skipped and failed requests.
-- Additive candidate inventory: advertised + observed + configured types across A/B; no exclusions based on resource name or previous search. No automatic execution.
-- Added full raw-text/JSON key and value Find output, every literal occurrence downloadable. Preview is not an export cap.
-- Preserved other workspaces and retrieval authorization controls; this is not a full 34-point implementation.
-- Corrected an existing malformed synthetic browser-test fixture.
-- Added synthetic developer unit tests and browser test; browser test blocked by environment navigation policy.
+KEPT (protocol, not policy): OAuth redirect must match the Epic
+registration; TLS; PKCE; state. HTTP 401 stops (token dead - cannot
+be retried); 429 pauses and retries once.
 
-PREVIOUS RELEASE NOTES (historical claims, not newly verified)
-UNIVERSAL RECORD WORKBENCH 1.0.5 - 5 December 2026
-IMPLEMENTS A VERIFIED SUBSET OF THE 34-POINT REPAIR SPECIFICATION
+WHAT REMAINS (files you control, not code decisions):
+- config.json: followAllUrls, pause429Seconds
+- modules/*.json: fallbackTypes and term lists (editable in-app)
 
-RETRIEVAL ENGINE (spec points 1,2,3,5,6,8,25)
-1. allowedScope() now recognizes SMART v1 (read) and v2 ([crsud*])
-   scope formats; unknown formats are reported, never silently
-   treated as granted or missing. 31 unit tests pass (run:
-   node tests/test_permissions.mjs).
-2. checkRequestedScopes() accepts v1/v2 patient scope formats and
-   reports the exact reason for rejection.
-3. requestURL() now accepts collection-level history (Type/_history).
-   GET operations other than the authenticated Patient/$everything
-   are gated with an explicit verification message, not silently
-   mixed into ordinary requests.
-5. Missing CapabilityStatement no longer stops the baseline: the
-   01-baseline module's configurable fallbackTypes are attempted
-   under the granted scope with full logging.
-6. Session now records requestedScope, returnedScope, effectiveScope,
-   scopeSource and scopeInterpretation; an inferred grant is labeled
-   UNCONFIRMED and never displayed as a server-returned grant.
-8. follow() separates attempted from retrieved: links whose request
-   saved no response get one labeled retry pass, then a recorded skip.
-25. Task completion now distinguishes clean completion from
-   completion with client skips.
-
-OFFLINE ANALYSIS (spec points 9,11,14,15,16,19,21,30,31)
-9/15. Term and field scanning now covers strings, numbers and
-   booleans; no hardcoded field regex remains.
-11. Bundle metadata (id, type, timestamp, total, links, entry
-   fullUrl/search/request/response) and every OperationOutcome issue
-   are captured in the analysis output.
-14. The 12 investigation terms are restored as an editable preset.
-16. STU3 Binary.content is decoded alongside R4 Binary.data.
-19. Find now searches every original raw response body of the
-   selected run, not only the analysis result.
-21. The event-kind whitelist is removed; every event type is
-   preserved with its original name.
-30. Saved local module revisions are disclosed on every page.
-31. Previews increased (50 findings, 200 find matches) with totals.
-
-EXPORTS (core.js)
-- Attachment export handles STU3 Binary.content and no longer
-  breaks on legacy rows without rawBase64.
-
-TESTS
-- tests/test_permissions.mjs: 31/31 PASS (scope parser, URL
-  validator, baseline planner; run with Node).
-- tests/test_browser.py: extended to assert 14 previously excluded
-  resource types are searched. NOT executed here (no Chromium).
-
-NOT IMPLEMENTED (see LIMITATIONS.txt): PDF/DOCX/XLSX text
-extraction, OCR, ZIP64, TAR import, engines/ restructure, full
-request-lifecycle accounting, 401 pause-with-queue, streaming/Web
-Workers, transactional storage.
-
-1.0.8 — connection/startup patch only. Versioned script URLs avoid stale cached module combinations; visible startup and connection errors. No retrieval, search, scope, or storage rules changed.
+VERIFICATION: the build's own checks caught two bugs before
+shipping (a broken test file, and a removal that swallowed the
+requestURL export). Both fixed; node --check PASS on packaged
+copies; 13/13 unit tests PASS on packaged copies.

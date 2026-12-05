@@ -1,0 +1,10 @@
+{
+  "version": "1.2.0",
+  "purpose": "Top-level application configuration loaded at startup. Server-decides edition: Epic's server enforces authentication, scopes, patient context and rate limits; the client collects everything the server returns.",
+  "extraOrigins": [],
+  "extraOriginsNote": "Origins are no longer gated locally; the app fetches whatever URLs the data contains (see followAllUrls).",
+  "pause429Seconds": 30,
+  "pause429Note": "On HTTP 429 the app pauses this many seconds (honoring Retry-After, capped 300) and retries once. HTTP 401 stops (reconnect needed).",
+  "followAllUrls": true,
+  "followAllUrlsNote": "true (default) = attempt to fetch EVERY URL-like value found in responses (references, canonicals, identifiers, meta.profile, fullUrl...), not just .reference and .url fields. Set false to fetch only references and attachment URLs. Everything is inventoried in the ledger either way; the server decides what it returns."
+}
