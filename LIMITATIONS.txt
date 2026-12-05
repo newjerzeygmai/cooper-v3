@@ -1,41 +1,10 @@
-VERSION 1.0.6 — TARGETED DEVELOPER ANALYZER REPAIR
-No resource-specific denylist or result-count cap in developer proposal generation. It inventories observed, advertised and configured names; unobserved and unconfigured types cannot be inferred automatically. Configured names must be syntactically valid; invalid names and unclassified requests are reported. URL classification is best-effort. All proposals require ordinary authorized retrieval; the scope parser and request guards are unchanged. The original retrieval engine still has CapabilityStatement/fallback limits, reference traversal and archive limitations. Unsupported binary documents are inventoried, not OCRed or fully parsed. Developer Find scans original JSON and decoded HTTP response text, not arbitrary PDF or document binaries. Large analysis/export may exhaust available browser memory. No live Cooper test; browser UI test blocked by navigation policy. Other limitations from 1.0.5 remain except where specifically addressed by this offline analyzer change.
-
-UNIVERSAL RECORD WORKBENCH 1.0.5 - REMAINING LIMITATIONS
-(Honest scope statement per the specification's final instruction.)
-
-IMPLEMENTED AND UNIT-TESTED (node tests/test_permissions.mjs: 31/31 PASS):
-SMART v1/v2 scope recognition, scope reporting fields, collection history,
-operation gating, no-DIRECTORY baseline, configurable fallback baseline,
-scope-gated planning, URL boundary and patient-isolation rules.
-
-IMPLEMENTED BUT NOT BROWSER-TESTED (syntax-checked only):
-follow() retry pass, baseline fallback execution, task completion states,
-saved-module disclosure, Bundle/OperationOutcome capture, primitive-value
-term scanning, STU3 Binary.content decoding, raw-response Find,
-event-whitelist removal, preview increases.
-
-NOT IMPLEMENTED FROM THE 34-POINT SPECIFICATION:
-- Point 9 (complete node inventory): primitives are matched; object/array
-  nodes are not individually enumerated.
-- Point 10 (relationship classifications beyond .reference edges).
-- Point 13 (full occurrence layer with content hashes per occurrence).
-- Point 15 (regex/field-name/JSON-path search modes beyond substring).
-- Point 17 (PDF/DOCX/XLSX parsers, OCR) - no third-party libraries are used
-  by this app by design; browser-native extraction only.
-- Point 18 (structured non-JSON response representation).
-- Point 20 (complete pre-execution plan accounting with lifecycle states).
-- Point 22 (full developer lifecycle reconciliation by request ID).
-- Point 23 (401 pause-with-queue-preservation; controlled backoff) - the
-  401/429 halt remains, as previously agreed intentional.
-- Point 24 (pagination completeness report).
-- Point 26 (TAR import), Point 27 (ZIP64).
-- Point 28 (multiple export profiles), Point 29 (transactional storage),
-- Point 32 (streaming, Web Workers, IndexedDB-backed indexes).
-- Point 7 (structural discovery of valueUri/canonical/OID fields) - only
-  .reference and .url fields are followed.
-- engines/ folder restructure - kept current file layout to avoid breaking
-  a working app without browser testing; available on request.
-
-NOT PERFORMED: live Cooper retrieval, browser end-to-end testing
-(tests/test_browser.py requires Chromium/Playwright), real OAuth.
+VERSION 1.0.7 — REMAINING LIMITATIONS / SAFEGUARDS
+- No live Cooper login or retrieval verified. Browser synthetic test attempted and blocked by environment navigation policy (ERR_BLOCKED_BY_ADMINISTRATOR). Unit tests are not browser tests.
+- Actual granted patient authorization remains enforced. HTTPS same-service destination, patient isolation, read-only GET transport and non-approved operation restrictions remain. HTTP 401/429 stop the run; server rate limits are respected. No unauthorized writes or access bypass. Granular-scope support is conservative: exact search constraints, not arbitrary logical implication or constrained instance reads; continuation links may not satisfy local checks. Unknown scope syntax is reported.
+- Baseline includes advertised, configured and individually granted resource names; unadvertised/unconfigured types cannot be inferred solely from a wildcard grant. No full external FHIR resource catalog bundled. Existing saved local module revisions may override packaged defaults; disclosed in UI, not overwritten. Add any legitimate resource or search in editable module, subject to authorization.
+- Reference traversal remains best effort; all-node offline inventory is broader than network traversal. Not every structural URI is a fetchable FHIR reference. Only valid authorized same-service destinations are sent. External URLs remain evidence, not rewritten to local paths.
+- Full per-request ID lifecycle reconciliation, transactional counters, retry/backoff/resume queue, full pagination integrity report, and comprehensive network-error retries are not implemented. Plan records and not-executed events improve accounting but do not guarantee completeness after crash/storage failure. Reference follower still has limited retry behavior.
+- PDF text, Office document extraction, image OCR, ZIP64, encrypted/multidisk ZIP, advanced TAR formats not implemented. Unsupported files are reported; original files remain untouched. Standard TAR regular-member import added. No new external dependencies.
+- Offline analysis may duplicate findings across wrapper and nested resource paths; occurrence counts reflect resource index occurrences. Find is literal case-insensitive (no regex mode), searches original imported JSON and decoded raw HTTP text; inline attachment decoding is partial and not a complete document parser. Some legacy export formats may require adaptation. Full raw originals are separate from attachment extraction.
+- Browser memory/storage limits, standard TAR individual member size limit, preview pagination (50 events, 120000 raw characters, 50 initial findings and 200 Find hits). Preview limits are not intended to cap full exports. Large analysis remains memory-based, not streaming. No quota preflight. No arbitrary resource-name or keyword denylist identified in revised proposal engine.
+- No full exhaustive test of every data format or code path. Existing four workspaces and storage retained. See RESTRICTION_INVENTORY.json for known checks.

@@ -1,14 +1,14 @@
 {
   "format": "restriction-inventory-v1",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "generated": "2026-12-05",
-  "note": "Known limitations and intentional safeguards; not an exhaustive proof of every code path. Developer analyzer type blacklist removed in 1.0.6. Existing retrieval and other workspace limits remain.",
+  "note": "Known safeguards, validation rules and limitations after targeted fixes. Not a proof of exhaustive coverage. No resource-name denylist found in the candidate engine. Configured seeds are not a whitelist.",
   "restrictions": [
     {
       "id": "R1",
       "file": "core.js",
       "function": "checkRequestedScopes",
-      "rule": "Only openid/fhirUser/launch scopes and patient/Type.read or patient/Type.[crsud*] scopes are accepted",
+      "rule": "Recognizes SMART patient scopes including query-constrained forms. Non-patient or unrecognized requested formats rejected explicitly.",
       "reason": "Read-only patient app; SMART patient context",
       "effect": "Other scope syntax is rejected with an explicit message",
       "intentional": true
@@ -53,7 +53,7 @@
       "id": "R6",
       "file": "core.js",
       "function": "planBaseline",
-      "rule": "A type is baseline-searched only if a patient search scope is granted for it",
+      "rule": "Union of advertised, configured and individually granted types. Actual requests still require a matching patient search scope; constrained searches require matching explicit query constraints.",
       "reason": "Grant-driven; avoids guaranteed 403s",
       "effect": "Ungranted types are skipped with reason 'No granted patient search scope'",
       "intentional": true
@@ -89,7 +89,7 @@
       "id": "R10",
       "file": "retrieve.js",
       "function": "follow",
-      "rule": "# and urn: references skipped; only .reference and .url fields followed",
+      "rule": "Reference-shaped values and additional URI/canonical paths are considered. Contained/URN, non-instance, out-of-service and unauthorized values are reported as unresolved. Automatic traversal is not a universal URL crawler.",
       "reason": "Not fetchable URLs; contained resources are already inline in saved responses",
       "effect": "Unresolvable references are logged, never silently fetched",
       "intentional": true
@@ -116,7 +116,7 @@
       "id": "R13",
       "file": "core.js",
       "function": "exportAttachments",
-      "rule": "Attachment TAR includes only HTTP 2xx response bodies",
+      "rule": "Attachment TAR examines all saved HTTP response statuses; extraction still depends on recognized inline data/content or non-JSON body.",
       "reason": "Not implemented in this build (spec point 28)",
       "effect": "Non-2xx bodies remain available in the JSONL export only",
       "intentional": false
@@ -125,7 +125,7 @@
       "id": "R14",
       "file": "offline.js",
       "function": "readFile",
-      "rule": "Original files with .xml/.html/.rtf/.txt/.csv/.tsv extensions are read as text; other binaries are inventoried with SHA-256 but not text-extracted",
+      "rule": "Text formats supported; other binaries are inventoried with SHA-256 and explicit not-text-extracted diagnostic.",
       "reason": "No PDF/DOCX/XLSX parsers or OCR in this build (spec point 17)",
       "effect": "PDF and image text is not searched; originals preserved unchanged",
       "intentional": false
@@ -134,7 +134,7 @@
       "id": "R15",
       "file": "offline.js",
       "function": "scanResource",
-      "rule": "Bundle and OperationOutcome resources are captured as metadata (bundles, operationOutcomes) but their nested resources are scanned once at top level, not re-walked",
+      "rule": "All JSON nodes in scanned resources including Bundle and OperationOutcome are inventoried. Nested resources may also be indexed separately; repeated scan paths can overlap.",
       "reason": "Avoids double-scanning bundle entries; partial implementation of spec points 11/13",
       "effect": "Bundle-level metadata preserved; nested occurrences counted once",
       "intentional": false
@@ -179,7 +179,7 @@
       "id": "D1",
       "file": "developer-audit.js",
       "function": "createDeveloperAnalyzer",
-      "rule": "Candidate names must match a syntactic resource-name shape; inventory union is derived from advertised, observed and optional configured types",
+      "rule": "Syntactically valid advertised, observed, configured, planned and reference-derived types; exact reference destinations and previously observed parameterized searches can be proposed. No fixed count cap.",
       "effect": "Invalid configured names/unclassified paths are reported; no resource-name denylist or count cap. No claim of support or permission.",
       "intentional": true
     },
@@ -187,7 +187,7 @@
       "id": "D2",
       "file": "developer-audit.js",
       "function": "findDeveloper",
-      "rule": "Literal case-insensitive search of original JSON keys, values and decoded raw response text",
+      "rule": "Literal case-insensitive all-occurrence search of original source JSON keys/values and decoded HTTP response text; not a complete binary-document extractor.",
       "effect": "No fixed match cap; arbitrary binary document extraction and regex not implemented.",
       "intentional": false
     },
@@ -206,6 +206,24 @@
       "rule": "50 initial events / 200 Find matches previewed; full candidate inventory and downloads unbounded by these preview sizes",
       "effect": "Presentation only; browser memory limits still apply.",
       "intentional": true
+    },
+    {
+      "id": "R20",
+      "file": "core.js",
+      "function": "scopeDecision",
+      "rule": "Granular search requires exact explicit constraint parameters; constrained instance reads are not automatically authorized.",
+      "reason": "Do not broaden granted patient authorization.",
+      "effect": "Some valid constrained requests, including opaque continuation links, may be skipped with a diagnostic.",
+      "intentional": true
+    },
+    {
+      "id": "R21",
+      "file": "offline.js",
+      "function": "tarFiles",
+      "rule": "Standard TAR regular files supported; special/PAX/GNU member formats not fully implemented.",
+      "reason": "Basic native TAR compatibility.",
+      "effect": "Unsupported members reported.",
+      "intentional": false
     }
   ]
 }

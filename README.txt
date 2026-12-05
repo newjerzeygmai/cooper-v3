@@ -1,3 +1,18 @@
+VERSION 1.0.7 — IN-PLACE REPAIR OF UPLOADED 1.0.6 CHTGPT ZIP
+- Fixed unmatched brace in retrieve.js task(); all JavaScript parses.
+- Fixed Retrieve navigation and default canonical redirect for /index.html; exact user-configured redirect remains editable.
+- Baseline now unions advertised, configured and individually granted resource types. Expanded editable fallback seeds to include Measure, MeasureReport, Library, Group, ResearchStudy, ResearchSubject and remaining previously listed types. Explicit authorization checks remain. No automatic scope expansion.
+- Added granular-scope recognition for exact constrained searches and separate unknown/constraint diagnostics. No assumption of unrestricted authorization from constrained grant.
+- Save full baseline/module plans, candidates and pending work after interruptions; pagination pending links accounted for on ordinary halt.
+- Expanded reference discovery; preserve original destinations and report unresolved values. Developer candidates include referenced types, instance references and observed parameterized search paths, not invented combinations.
+- All-node architecture scan, repeated occurrences, Bundle/OperationOutcome scan, unknown JSON and original imported source records retained; full Find download on all offline workspaces.
+- Restore and expand editable investigation term defaults without deleting the old terms.
+- Developer historical variant map and A/B comparison restored; original source files unchanged.
+- Basic TAR import for app-generated regular-member archives; non-2xx saved response bodies considered in native attachment export.
+- No layout redesign, no database name or schema change, no automatic deletion of saved runs. Local module revisions remain active and visibly disclosed.
+See LIMITATIONS.txt and TEST_RESULTS.txt. This is not a fully verified implementation of all prior 34-point requirements.
+
+--- Earlier release documentation (historical; superseded where stated above) ---
 UNIVERSAL RECORD WORKBENCH 1.0.6 — 5 December 2026 (New Jersey)
 DEVELOPER ANALYZER REPAIR RELEASE
 
