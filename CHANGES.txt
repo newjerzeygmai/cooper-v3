@@ -1,0 +1,28 @@
+UNIVERSAL RECORD WORKBENCH 1.0.3 - 5 December 2026
+ALL HARDCODED BLOCKS REMOVED
+
+1. core.js: hardcoded DIRECTORY list (13 resource types) removed. Broad
+   baseline now searches every advertised type with a granted patient
+   search scope, including directory/terminology and research types.
+2. offline.js: hidden 8-type exclusion removed from API audit proposed
+   retrieval tests.
+3. offline.js: architecture proposals no longer skip Patient/ references.
+4. offline.js: hardcoded architecture field regex removed; field
+   collection is now driven solely by the editable module field list.
+5. offline.js: medical decoding no longer requires a hardcoded set of
+   content types; any inline base64 attachment data is decoded and
+   term-searched.
+6. retrieve.js: .url fields are no longer gated to attachment/content
+   paths during reference following; all .url and .reference values go
+   through the same server-boundary validation.
+7. modules/05-investigation.json: hardcoded 12-term keyword list
+   removed (empty terms array); add your own terms in the module editor.
+8. tests/test_browser.py: Organization and ResearchStudy asserted as
+   searched during baseline.
+
+INTENTIONAL SAFEGUARDS UNCHANGED: same-origin HTTPS, different-patient
+request/response blocking, GET-only, read-only patient scopes, 401/429
+stops, expired-token stop, session separation, pagination cycle
+protection, TAR 8 GB format maximum, ZIP32 import support. # and urn:
+references remain skipped because they are not fetchable URLs (contained
+resources are already inline in saved responses).
