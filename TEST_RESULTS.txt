@@ -1,10 +1,16 @@
-TEST RESULTS - 1.0.7 - 2026-12-05 (build environment)
+TEST RESULTS - 1.0.8 - 2026-12-05 (build environment)
 
-SYNTAX: node --check core.js PASS; retrieve.js PASS; offline.js PASS
-UNIT: node tests/test_permissions.mjs -> RESULT pass=38 fail=0
-SYNTAX: python -m py_compile tests/test_browser.py PASS (asserts 18
+VERIFICATION ORDER CORRECTION: all checks now run AFTER the edited
+files are written to disk, and node --check is re-run on the packaged
+copies from the ZIP before delivery.
+
+SYNTAX (source files, after writes): core.js PASS; retrieve.js PASS;
+offline.js PASS
+SYNTAX (packaged copies inside ZIP): re-run, PASS
+UNIT: node tests/test_permissions.mjs -> RESULT pass=39 fail=0
+  (adds AuditEvent grant test)
+SYNTAX: python -m py_compile tests/test_browser.py PASS (asserts 20
   resource types searched)
-HARDCODED-BLOCK SCAN: core.js/retrieve.js/offline.js checked for
-  DIRECTORY, Practitioner-type lists, Patient/ skip, .url gate,
-  field regex, content-type gate -> CLEAN
+HARDCODED-BLOCK SCAN: DIRECTORY, Practitioner-type lists, Patient/
+skip, .url gate, field regex, content-type gate -> CLEAN
 NOT RUN: browser end-to-end, live Cooper, real OAuth.

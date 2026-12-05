@@ -1,5 +1,5 @@
 /* Small, read-only transport and archive. No clinical search defaults. */
-export const VERSION='1.0.7', SCHEMA='record-workbench/module-v1';
+export const VERSION='1.0.8', SCHEMA='record-workbench/module-v1';
 export const $=id=>document.getElementById(id), now=()=>new Date().toISOString();
 export const uid=()=>crypto.randomUUID();
 export const js=x=>JSON.stringify(x,null,2);

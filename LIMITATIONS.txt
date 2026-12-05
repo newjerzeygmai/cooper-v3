@@ -1,19 +1,22 @@
-UNIVERSAL RECORD WORKBENCH 1.0.7 - REMAINING LIMITATIONS
+UNIVERSAL RECORD WORKBENCH 1.0.8 - REMAINING LIMITATIONS
 
-UNIT-TESTED (node tests/test_permissions.mjs 38/38 PASS):
-SMART v1/v2/granular scope recognition; three-way skip reasons;
-collection history; $operation gating; patient isolation; URL
-boundary; no-DIRECTORY baseline; fallback planning.
+UNIT-TESTED (node tests/test_permissions.mjs 39/39 PASS, run AFTER
+final file writes): SMART v1/v2/granular scope recognition; three-way
+baseline skip reasons; collection history; $operation gating; patient
+isolation; URL boundary; no-DIRECTORY baseline; fallback planning.
 
 IMPLEMENTED, SYNTAX-CHECKED ONLY (no browser test environment):
-error banners; robust discovery with timeout and client-header
-retry; regression fixes; relationship inventory; primitive node
-inventory; decode errors; multi-match Find; STU3 decode.
+error banners; robust discovery; task() completion states; follow()
+retry pass; relationship inventory; primitive node inventory; decode
+errors; multi-match Find; STU3 decode; module disclosure.
 
-NOT IMPLEMENTED (unchanged): PDF/DOCX/XLSX extraction, OCR, TAR
-import, ZIP64, regex search modes, per-occurrence scanning with
-hashes, request-lifecycle accounting, 401 pause-with-queue,
-streaming, transactional storage, engines/ restructure.
+NOT IMPLEMENTED: PDF/DOCX/XLSX extraction, OCR, TAR import, ZIP64,
+regex search modes, per-occurrence scanning with hashes, request-
+lifecycle accounting, 401 pause-with-queue, streaming, transactional
+storage, engines/ restructure, parameter-combination proposals in the
+Developer Analyzer, reference-driven candidate discovery (Library
+referenced by Measure is visible as a discovered-relationship event,
+not auto-promoted to a proposed search).
 
-NOT PERFORMED: live Cooper retrieval, real OAuth, browser
-end-to-end (tests/test_browser.py needs Chromium/Playwright).
+NOT PERFORMED: live Cooper retrieval, real OAuth, browser end-to-end
+(tests/test_browser.py needs Chromium/Playwright).

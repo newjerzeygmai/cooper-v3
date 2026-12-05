@@ -1,8 +1,8 @@
 {
   "format": "restriction-inventory-v1",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "generated": "2026-12-05",
-  "note": "Every remaining validation rule, filter, limit and stop condition, with source, reason and effect. Verified against the shipped files by automated scan.",
+  "note": "Every remaining validation rule, filter, limit and stop condition, with source, reason and effect. Verified against the shipped files by automated scan after final writes.",
   "restrictions": [
     {
       "id": "R1",
@@ -55,7 +55,7 @@
       "function": "planBaseline",
       "rule": "A type is baseline-searched only if the granted scope permits search; granular constraints honored; unrecognized scope formats produce a distinct reason",
       "reason": "Grant-driven; explicit diagnostics",
-      "effect": "Three distinct skip reasons: no scope / lacks permission / unrecognized format",
+      "effect": "Three distinct skip reasons",
       "intentional": true
     },
     {
@@ -63,7 +63,7 @@
       "file": "retrieve.js",
       "function": "receive",
       "rule": "HTTP 401 or 429 halts the task",
-      "reason": "Reauthorization and rate-limit respect",
+      "reason": "Reauthorization and rate-limit respect (intentional per user instruction)",
       "effect": "Task stops with message",
       "intentional": true
     },
@@ -89,7 +89,7 @@
       "id": "R10",
       "file": "retrieve.js",
       "function": "follow",
-      "rule": "# and urn: references skipped; only .reference/.url fields fetched; canonical/URI/identifier values inventoried as discovered-relationship events, not fetched",
+      "rule": "# and urn: references skipped; only .reference/.url fields fetched; canonical/URI/identifier values inventoried as discovered-relationship events",
       "reason": "Not fetchable URLs or not FHIR REST addresses; inventory preserved",
       "effect": "No silent loss; relationships visible in ledger",
       "intentional": true
@@ -117,7 +117,7 @@
       "file": "core.js",
       "function": "exportAttachments",
       "rule": "Attachment TAR includes only 2xx response bodies with rawBase64",
-      "reason": "Export profiles not implemented (spec point 28)",
+      "reason": "Export profiles not implemented",
       "effect": "Non-2xx bodies in JSONL only",
       "intentional": false
     },
@@ -144,7 +144,7 @@
       "file": "offline.js",
       "function": "analyze",
       "rule": "In-browser memory; no Web Workers/streaming",
-      "reason": "Not implemented (spec point 32)",
+      "reason": "Not implemented",
       "effect": "Very large runs may exhaust memory; errors surfaced",
       "intentional": false
     },
@@ -162,7 +162,7 @@
       "file": "core.js",
       "function": "db/put",
       "rule": "IndexedDB not transactional across run counters; no quota pre-check",
-      "reason": "Not implemented (spec point 29)",
+      "reason": "Not implemented",
       "effect": "Storage interruption stops task; counters may lag",
       "intentional": false
     },
@@ -171,7 +171,7 @@
       "file": "retrieve.js",
       "function": "discover",
       "rule": "SMART discovery uses the configured base only, 20-second timeout, /metadata tried with and without Epic-Client-ID header",
-      "reason": "Same-service boundary; robustness against indefinite hang",
+      "reason": "Same-service boundary; robustness",
       "effect": "Failed discovery reports each attempt's status or error",
       "intentional": true
     },
@@ -180,8 +180,8 @@
       "file": "offline.js",
       "function": "find",
       "rule": "Raw-body search covers saved local runs, not imported raw files; max 1000 match locations per response",
-      "reason": "Imported file text not retained in result; bounded per-response matching",
-      "effect": "Imported text files searched via the medical term scan instead",
+      "reason": "Imported file text not retained in result; bounded matching",
+      "effect": "Imported text files searched via the medical term scan",
       "intentional": false
     },
     {
@@ -189,9 +189,27 @@
       "file": "all four HTML pages",
       "function": "error banner",
       "rule": "Uncaught errors and unhandled promise rejections displayed in the page status line",
-      "reason": "Diagnostic visibility added in 1.0.7",
-      "effect": "Script-load and runtime failures are always visible",
+      "reason": "Diagnostic visibility",
+      "effect": "Script-load and runtime failures always visible",
       "intentional": true
+    },
+    {
+      "id": "R22",
+      "file": "retrieve.js/offline.js",
+      "function": "module loading",
+      "rule": "Saved local module revisions override packaged defaults; disclosed on screen; no compare/merge UI",
+      "reason": "Browser storage design; compare/merge not implemented",
+      "effect": "Disclosed with count; editor and Previous revision available",
+      "intentional": false
+    },
+    {
+      "id": "R23",
+      "file": "offline.js",
+      "function": "analyze (developer target)",
+      "rule": "Snapshot comparison disabled for the Developer Analyzer; some output categories not populated for that target",
+      "reason": "Not implemented for developer target",
+      "effect": "Developer page shows single-snapshot audit only",
+      "intentional": false
     }
   ]
 }

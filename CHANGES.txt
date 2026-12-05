@@ -1,35 +1,37 @@
-UNIVERSAL RECORD WORKBENCH 1.0.7 - 5 December 2026
-CONNECT-BUTTON DIAGNOSTIC AND ROBUSTNESS BUILD (38/38 unit tests pass)
+UNIVERSAL RECORD WORKBENCH 1.0.8 - 5 December 2026
+SYNTAX-ERROR FIX BUILD (39/39 unit tests pass; checks run on final files)
 
-NEW IN 1.0.7 (connect troubleshooting)
-1. Global error banners on all four pages: script-load failures,
-   uncaught errors and unhandled promise rejections now appear in
-   the page status line ('Application error: ...') instead of
-   failing silently.
-2. Robust SMART discovery (ported from the proven standalone 1.0.1
-   build): /metadata is tried WITH the Epic-Client-ID header and
-   again WITHOUT it; .well-known/smart-configuration is the
-   fallback; every attempt has a 20-second timeout (previously the
-   connect step could hang forever with no message); all attempts
-   and their statuses are written to the authorization details panel.
-3. Clearer discovery failure message pointing to the Network tab
-   and server base URL.
+CRITICAL FIX (audit point 2)
+retrieve.js task() had a missing closing brace before catch(e) -
+SyntaxError: Unexpected token 'catch' - introduced by the 1.0.6/1.0.7
+task-completion edit, which consumed the try block's closing brace.
+Build-process root cause: in 1.0.7 the syntax checks ran BEFORE the
+edited files were written, so the broken file was never checked.
+1.0.8 fixes the brace (...ledger.')}}catch(e){) and runs node --check
+and the unit tests strictly AFTER all files are written, then re-runs
+node --check on the packaged copies inside the ZIP before delivery.
 
-RETAINED FROM 1.0.6
-- Developer Analyzer 8-type exclusion REMOVED (regression fix,
-  scan-verified: zero occurrences of those type names in offline.js)
-- Patient/ proposal skip removed; .url attachment gate removed
-- Granular SMART v2 scopes; three-way baseline skip reasons
-- 40-type configurable fallback baseline; relationship inventory
-  events; full primitive node inventory; decode-error recording;
-  unrecognized-field preservation; multi-match raw Find;
-  STU3 Binary.content; event-whitelist removal; module-revision
-  disclosure; scope reporting fields with UNCONFIRMED label.
+OTHER FIXES THIS BUILD
+- Fallback plan extended to 47 types: added AuditEvent, Composition,
+  DocumentManifest, FamilyMemberHistory, Medication,
+  MedicationAdministration, MedicationStatement, Specimen.
+  Note: MedicationOrder is an STU3 resource name; its R4 equivalents
+  are already included.
+- AuditEvent added to scope unit tests and browser test assertions.
 
-CONNECT CHECKLIST IF IT STILL FAILS
-- Header must show 1.0.7 (old files cached otherwise; Ctrl+Shift+R)
-- App must be open at the exact HTTPS redirect URL registered in
-  Epic (not file://, not a different folder)
-- Client ID field must be filled
-- Read the 'Application error:' line and the connection status;
-  with 1.0.7 the exact failure is always visible
+RETAINED FROM 1.0.7: global error banners on all four pages; robust
+SMART discovery (20s timeout, client-header retry); all block removals
+and analyzer fixes from 1.0.6 (no resource blacklist, no Patient/
+skip, no .url gate, granular scopes, three-way skip reasons,
+relationship inventory, full primitive node inventory, decode-error
+recording, multi-match Find, STU3 decode).
+
+NOT CHANGED BY DESIGN (audit point 3 - redirect):
+href="index.html" links and $('redirect').value=location.origin+
+location.pathname are correct behavior. The app must be opened at the
+exact HTTPS redirect URI registered in Epic; it auto-fills the
+redirect field from the current URL so it always matches the page
+actually being used. Changing these would break the OAuth
+registration match.
+
+NOT IMPLEMENTED: see LIMITATIONS.txt.
