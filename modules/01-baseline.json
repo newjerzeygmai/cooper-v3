@@ -1,0 +1,1 @@
+{"schema":"record-workbench/module-v1","target":"retrieval","id":"baseline","name":"Broad baseline","system":"any","steps":[{"kind":"metadata"},{"kind":"patient-read"},{"kind":"baseline"}],"notes":"No optional search parameters. Each eligible advertised clinical resource is searched once under the granted patient scope; all server next links are followed."}
