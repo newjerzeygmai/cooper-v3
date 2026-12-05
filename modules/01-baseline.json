@@ -15,7 +15,7 @@
       "kind": "baseline"
     }
   ],
-  "notes": "No optional search parameters. Every advertised resource type permitted by the granted scope (including directory, terminology and research types) is searched once; all server next links are followed. fallbackTypes are attempted only when no CapabilityStatement can be retrieved.",
+  "notes": "Every advertised, configured or individually granted type enters the candidate inventory. Unadvertised types are explicitly labelled; actual requests require a matching patient grant. No optional search parameters are inserted.",
   "fallbackTypes": [
     "AllergyIntolerance",
     "CarePlan",
@@ -43,6 +43,21 @@
     "RelatedPerson",
     "ResearchStudy",
     "ResearchSubject",
-    "ServiceRequest"
+    "ServiceRequest",
+    "Measure",
+    "MeasureReport",
+    "Library",
+    "Group",
+    "Endpoint",
+    "OrganizationAffiliation",
+    "HealthcareService",
+    "ConceptMap",
+    "ValueSet",
+    "CodeSystem",
+    "Binary",
+    "Contract",
+    "Substance",
+    "MedicationOrder",
+    "AuditEvent"
   ]
 }
