@@ -1,1 +1,8 @@
-{"schema":"record-workbench/module-v1","target":"medical","id":"investigation","name":"Local investigation terms","terms":["SmartData","Research Study","HRI","HRA","CenExel","APEX","CNX","CNS","IDE","clinical trial","Outside Record","50615682"],"notes":"Offline literal substring search; a match is not a decoded identifier or research relationship."}
+{
+  "schema": "record-workbench/module-v1",
+  "target": "medical",
+  "id": "investigation",
+  "name": "Local investigation terms",
+  "terms": [],
+  "notes": "Offline literal substring search; a match is not a decoded identifier or research relationship. No hardcoded terms: add your own terms in this editor."
+}
