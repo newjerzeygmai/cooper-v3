@@ -1,1 +1,0 @@
-{"schema":"record-workbench/module-v1","target":"retrieval","id":"relationships","name":"Follow returned references and files","system":"any","steps":[{"kind":"links"}],"notes":"Follow exact same-FHIR-service references from the current run until exhausted. Other origins stay visible in the architecture report; open original documents through MyChart's authorized controls."}
