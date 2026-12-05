@@ -1,16 +1,16 @@
 {
   "format": "restriction-inventory-v1",
-  "version": "1.0.8",
+  "version": "1.0.6",
   "generated": "2026-12-05",
-  "note": "Every remaining validation rule, filter, limit and stop condition, with source, reason and effect. Verified against the shipped files by automated scan after final writes.",
+  "note": "Known limitations and intentional safeguards; not an exhaustive proof of every code path. Developer analyzer type blacklist removed in 1.0.6. Existing retrieval and other workspace limits remain.",
   "restrictions": [
     {
       "id": "R1",
       "file": "core.js",
       "function": "checkRequestedScopes",
-      "rule": "Only openid/fhirUser/launch and patient/Type.(read|[crsud*]) scopes, optionally with granular ?query, are accepted",
+      "rule": "Only openid/fhirUser/launch scopes and patient/Type.read or patient/Type.[crsud*] scopes are accepted",
       "reason": "Read-only patient app; SMART patient context",
-      "effect": "Other syntax rejected with explicit message",
+      "effect": "Other scope syntax is rejected with an explicit message",
       "intentional": true
     },
     {
@@ -26,9 +26,9 @@
       "id": "R3",
       "file": "core.js",
       "function": "requestURL",
-      "rule": "GET search/read/history and authenticated Patient/$everything only; other $operations gated with explicit reason",
-      "reason": "Operations are not verifiably read-only in general",
-      "effect": "$operations other than $everything rejected with a verification message",
+      "rule": "GET search/read/history and authenticated Patient/$everything only; other $operations gated",
+      "reason": "Operations can have side effects or write semantics; not verifiable as read-only generically",
+      "effect": "$operations other than $everything require explicit verification and are rejected with a reason",
       "intentional": true
     },
     {
@@ -37,15 +37,15 @@
       "function": "requestURL",
       "rule": "Different patient ID or patient parameter blocked",
       "reason": "Patient isolation",
-      "effect": "Requests referencing another patient refused",
+      "effect": "Requests referencing another patient are refused",
       "intentional": true
     },
     {
       "id": "R5",
       "file": "core.js",
       "function": "otherPatient + retrieve.js receive",
-      "rule": "Different-patient response content stops the task and is not saved",
-      "reason": "Privacy; unrelated-patient material not collected",
+      "rule": "Responses containing an explicit different-patient identity stop the task and are not saved",
+      "reason": "Privacy; unrelated-patient material must not be collected",
       "effect": "Run stops; event recorded",
       "intentional": true
     },
@@ -53,9 +53,9 @@
       "id": "R6",
       "file": "core.js",
       "function": "planBaseline",
-      "rule": "A type is baseline-searched only if the granted scope permits search; granular constraints honored; unrecognized scope formats produce a distinct reason",
-      "reason": "Grant-driven; explicit diagnostics",
-      "effect": "Three distinct skip reasons",
+      "rule": "A type is baseline-searched only if a patient search scope is granted for it",
+      "reason": "Grant-driven; avoids guaranteed 403s",
+      "effect": "Ungranted types are skipped with reason 'No granted patient search scope'",
       "intentional": true
     },
     {
@@ -63,8 +63,8 @@
       "file": "retrieve.js",
       "function": "receive",
       "rule": "HTTP 401 or 429 halts the task",
-      "reason": "Reauthorization and rate-limit respect (intentional per user instruction)",
-      "effect": "Task stops with message",
+      "reason": "Reauthorization and server rate-limit respect",
+      "effect": "Task stops with message; no automatic evasion",
       "intentional": true
     },
     {
@@ -72,16 +72,16 @@
       "file": "retrieve.js",
       "function": "receive/pages",
       "rule": "Expired token stops; pagination URLs visited once (cycle protection)",
-      "reason": "Credential validity; loop protection",
-      "effect": "Reconnect required; cycles logged",
+      "reason": "Credential validity; infinite-loop protection",
+      "effect": "Reconnect required; cycles are skipped and logged",
       "intentional": true
     },
     {
       "id": "R9",
       "file": "retrieve.js",
       "function": "ensureRun",
-      "rule": "One patient session per run",
-      "reason": "Provenance and isolation",
+      "rule": "One patient session per run; runs cannot be combined",
+      "reason": "Provenance and patient isolation",
       "effect": "New session requires fresh run",
       "intentional": true
     },
@@ -89,127 +89,123 @@
       "id": "R10",
       "file": "retrieve.js",
       "function": "follow",
-      "rule": "# and urn: references skipped; only .reference/.url fields fetched; canonical/URI/identifier values inventoried as discovered-relationship events",
-      "reason": "Not fetchable URLs or not FHIR REST addresses; inventory preserved",
-      "effect": "No silent loss; relationships visible in ledger",
+      "rule": "# and urn: references skipped; only .reference and .url fields followed",
+      "reason": "Not fetchable URLs; contained resources are already inline in saved responses",
+      "effect": "Unresolvable references are logged, never silently fetched",
       "intentional": true
     },
     {
       "id": "R11",
       "file": "core.js",
       "function": "tarHeader",
-      "rule": "TAR member size limited to 8 GB (standard format)",
-      "reason": "Format limit",
-      "effect": "Larger files use JSONL export",
+      "rule": "TAR member size limited to 8 GB (standard TAR format)",
+      "reason": "Format limit, not application policy",
+      "effect": "Larger single files must use the JSONL export",
       "intentional": true
     },
     {
       "id": "R12",
       "file": "offline.js",
       "function": "zipFiles",
-      "rule": "ZIP import: single-disk ZIP32 stored/deflate only",
-      "reason": "ZIP64 not implemented",
-      "effect": "ZIP64/encrypted must be extracted locally; explicit error",
+      "rule": "ZIP import supports single-disk ZIP32 stored/deflate only; no encrypted or ZIP64 members",
+      "reason": "Not implemented in this build",
+      "effect": "ZIP64/encrypted archives must be extracted locally first; explicit error shown",
       "intentional": false
     },
     {
       "id": "R13",
       "file": "core.js",
       "function": "exportAttachments",
-      "rule": "Attachment TAR includes only 2xx response bodies with rawBase64",
-      "reason": "Export profiles not implemented",
-      "effect": "Non-2xx bodies in JSONL only",
+      "rule": "Attachment TAR includes only HTTP 2xx response bodies",
+      "reason": "Not implemented in this build (spec point 28)",
+      "effect": "Non-2xx bodies remain available in the JSONL export only",
       "intentional": false
     },
     {
       "id": "R14",
       "file": "offline.js",
       "function": "readFile",
-      "rule": "Original files with text extensions read as text; other binaries inventoried with SHA-256 only",
-      "reason": "No PDF/DOCX/XLSX parsers or OCR",
-      "effect": "PDF/image text not searched; originals preserved",
+      "rule": "Original files with .xml/.html/.rtf/.txt/.csv/.tsv extensions are read as text; other binaries are inventoried with SHA-256 but not text-extracted",
+      "reason": "No PDF/DOCX/XLSX parsers or OCR in this build (spec point 17)",
+      "effect": "PDF and image text is not searched; originals preserved unchanged",
       "intentional": false
     },
     {
       "id": "R15",
       "file": "offline.js",
-      "function": "scanResource/ingest",
-      "rule": "Bundle/OperationOutcome captured as metadata; nested resources scanned once at top level; duplicate occurrences deduplicated (counts kept, single scan)",
-      "reason": "Avoids double-scanning; occurrence layer not per-occurrence",
-      "effect": "Bundle metadata, OO issues, occurrence counts preserved",
+      "function": "scanResource",
+      "rule": "Bundle and OperationOutcome resources are captured as metadata (bundles, operationOutcomes) but their nested resources are scanned once at top level, not re-walked",
+      "reason": "Avoids double-scanning bundle entries; partial implementation of spec points 11/13",
+      "effect": "Bundle-level metadata preserved; nested occurrences counted once",
       "intentional": false
     },
     {
       "id": "R16",
       "file": "offline.js",
       "function": "analyze",
-      "rule": "In-browser memory; no Web Workers/streaming",
-      "reason": "Not implemented",
-      "effect": "Very large runs may exhaust memory; errors surfaced",
+      "rule": "Analysis runs in browser memory; no Web Workers or streaming",
+      "reason": "Not implemented in this build (spec point 32)",
+      "effect": "Very large runs may exhaust memory; errors are surfaced, not truncated silently",
       "intentional": false
     },
     {
       "id": "R17",
       "file": "retrieve.js/offline.js",
       "function": "ledger/preview",
-      "rule": "Ledger 50/page; response preview 120,000 chars; find preview 200",
-      "reason": "Display responsiveness; exports complete",
-      "effect": "Pagination; no data loss",
+      "rule": "Ledger shows 50 events per page; response preview 120,000 characters; find preview 200 matches",
+      "reason": "Display responsiveness only; all data remains in exports",
+      "effect": "Pagination controls; downloads contain everything",
       "intentional": true
     },
     {
       "id": "R18",
       "file": "core.js",
       "function": "db/put",
-      "rule": "IndexedDB not transactional across run counters; no quota pre-check",
-      "reason": "Not implemented",
-      "effect": "Storage interruption stops task; counters may lag",
+      "rule": "IndexedDB storage is not transactional across run counters; no quota pre-check",
+      "reason": "Not implemented in this build (spec point 29)",
+      "effect": "Storage interruption stops the task with an error; counters may lag saved events",
       "intentional": false
     },
     {
       "id": "R19",
       "file": "retrieve.js",
       "function": "discover",
-      "rule": "SMART discovery uses the configured base only, 20-second timeout, /metadata tried with and without Epic-Client-ID header",
-      "reason": "Same-service boundary; robustness",
-      "effect": "Failed discovery reports each attempt's status or error",
+      "rule": "SMART discovery requests use the configured base only",
+      "reason": "Same-service boundary",
+      "effect": "No third-party discovery endpoints",
       "intentional": true
     },
     {
-      "id": "R20",
-      "file": "offline.js",
-      "function": "find",
-      "rule": "Raw-body search covers saved local runs, not imported raw files; max 1000 match locations per response",
-      "reason": "Imported file text not retained in result; bounded matching",
-      "effect": "Imported text files searched via the medical term scan",
-      "intentional": false
-    },
-    {
-      "id": "R21",
-      "file": "all four HTML pages",
-      "function": "error banner",
-      "rule": "Uncaught errors and unhandled promise rejections displayed in the page status line",
-      "reason": "Diagnostic visibility",
-      "effect": "Script-load and runtime failures always visible",
+      "id": "D1",
+      "file": "developer-audit.js",
+      "function": "createDeveloperAnalyzer",
+      "rule": "Candidate names must match a syntactic resource-name shape; inventory union is derived from advertised, observed and optional configured types",
+      "effect": "Invalid configured names/unclassified paths are reported; no resource-name denylist or count cap. No claim of support or permission.",
       "intentional": true
     },
     {
-      "id": "R22",
-      "file": "retrieve.js/offline.js",
-      "function": "module loading",
-      "rule": "Saved local module revisions override packaged defaults; disclosed on screen; no compare/merge UI",
-      "reason": "Browser storage design; compare/merge not implemented",
-      "effect": "Disclosed with count; editor and Previous revision available",
+      "id": "D2",
+      "file": "developer-audit.js",
+      "function": "findDeveloper",
+      "rule": "Literal case-insensitive search of original JSON keys, values and decoded raw response text",
+      "effect": "No fixed match cap; arbitrary binary document extraction and regex not implemented.",
       "intentional": false
     },
     {
-      "id": "R23",
+      "id": "D3",
       "file": "offline.js",
-      "function": "analyze (developer target)",
-      "rule": "Snapshot comparison disabled for the Developer Analyzer; some output categories not populated for that target",
-      "reason": "Not implemented for developer target",
-      "effect": "Developer page shows single-snapshot audit only",
+      "function": "readFile/zipFiles",
+      "rule": "Unsupported/corrupt archives or document formats cannot be fully parsed",
+      "effect": "Errors or file inventory retained; extract supported JSON/JSONL locally; original files unchanged.",
       "intentional": false
+    },
+    {
+      "id": "D4",
+      "file": "offline.js",
+      "function": "analyze/find",
+      "rule": "50 initial events / 200 Find matches previewed; full candidate inventory and downloads unbounded by these preview sizes",
+      "effect": "Presentation only; browser memory limits still apply.",
+      "intentional": true
     }
   ]
 }

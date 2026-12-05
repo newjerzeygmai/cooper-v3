@@ -1,16 +1,8 @@
-TEST RESULTS - 1.0.8 - 2026-12-05 (build environment)
-
-VERIFICATION ORDER CORRECTION: all checks now run AFTER the edited
-files are written to disk, and node --check is re-run on the packaged
-copies from the ZIP before delivery.
-
-SYNTAX (source files, after writes): core.js PASS; retrieve.js PASS;
-offline.js PASS
-SYNTAX (packaged copies inside ZIP): re-run, PASS
-UNIT: node tests/test_permissions.mjs -> RESULT pass=39 fail=0
-  (adds AuditEvent grant test)
-SYNTAX: python -m py_compile tests/test_browser.py PASS (asserts 20
-  resource types searched)
-HARDCODED-BLOCK SCAN: DIRECTORY, Practitioner-type lists, Patient/
-skip, .url gate, field regex, content-type gate -> CLEAN
-NOT RUN: browser end-to-end, live Cooper, real OAuth.
+VERSION 1.0.6 — TARGETED DEVELOPER ANALYZER REPAIR
+PASS: node --check core.js, retrieve.js, offline.js, developer-audit.js.
+PASS: node tests/test_permissions.mjs (31/31 existing synthetic permission checks).
+PASS: node tests/test_developer.mjs (all eight former exclusions, Measure, ResearchStudy, unknown types, configured types, previously attempted types, skipped/failed requests, raw errors, legacy input, repeated parameters, both snapshots, repeated matches, 700 candidates and 1400 matches).
+PASS: python -m py_compile tests/test_browser.py tests/test_developer_browser.py (fixed preexisting syntax error in old browser fixture).
+BLOCKED: tests/test_developer_browser.py attempted; Chromium page.goto failed with net::ERR_BLOCKED_BY_ADMINISTRATOR for synthetic local HTTPS URL. Browser end-to-end not verified.
+NOT RUN: live Cooper retrieval/real OAuth. No patient data used in synthetic tests.
+No claim that the full 34-point repair or all application limits have been eliminated.

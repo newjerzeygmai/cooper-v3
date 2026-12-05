@@ -1,22 +1,41 @@
-UNIVERSAL RECORD WORKBENCH 1.0.8 - REMAINING LIMITATIONS
+VERSION 1.0.6 — TARGETED DEVELOPER ANALYZER REPAIR
+No resource-specific denylist or result-count cap in developer proposal generation. It inventories observed, advertised and configured names; unobserved and unconfigured types cannot be inferred automatically. Configured names must be syntactically valid; invalid names and unclassified requests are reported. URL classification is best-effort. All proposals require ordinary authorized retrieval; the scope parser and request guards are unchanged. The original retrieval engine still has CapabilityStatement/fallback limits, reference traversal and archive limitations. Unsupported binary documents are inventoried, not OCRed or fully parsed. Developer Find scans original JSON and decoded HTTP response text, not arbitrary PDF or document binaries. Large analysis/export may exhaust available browser memory. No live Cooper test; browser UI test blocked by navigation policy. Other limitations from 1.0.5 remain except where specifically addressed by this offline analyzer change.
 
-UNIT-TESTED (node tests/test_permissions.mjs 39/39 PASS, run AFTER
-final file writes): SMART v1/v2/granular scope recognition; three-way
-baseline skip reasons; collection history; $operation gating; patient
-isolation; URL boundary; no-DIRECTORY baseline; fallback planning.
+UNIVERSAL RECORD WORKBENCH 1.0.5 - REMAINING LIMITATIONS
+(Honest scope statement per the specification's final instruction.)
 
-IMPLEMENTED, SYNTAX-CHECKED ONLY (no browser test environment):
-error banners; robust discovery; task() completion states; follow()
-retry pass; relationship inventory; primitive node inventory; decode
-errors; multi-match Find; STU3 decode; module disclosure.
+IMPLEMENTED AND UNIT-TESTED (node tests/test_permissions.mjs: 31/31 PASS):
+SMART v1/v2 scope recognition, scope reporting fields, collection history,
+operation gating, no-DIRECTORY baseline, configurable fallback baseline,
+scope-gated planning, URL boundary and patient-isolation rules.
 
-NOT IMPLEMENTED: PDF/DOCX/XLSX extraction, OCR, TAR import, ZIP64,
-regex search modes, per-occurrence scanning with hashes, request-
-lifecycle accounting, 401 pause-with-queue, streaming, transactional
-storage, engines/ restructure, parameter-combination proposals in the
-Developer Analyzer, reference-driven candidate discovery (Library
-referenced by Measure is visible as a discovered-relationship event,
-not auto-promoted to a proposed search).
+IMPLEMENTED BUT NOT BROWSER-TESTED (syntax-checked only):
+follow() retry pass, baseline fallback execution, task completion states,
+saved-module disclosure, Bundle/OperationOutcome capture, primitive-value
+term scanning, STU3 Binary.content decoding, raw-response Find,
+event-whitelist removal, preview increases.
 
-NOT PERFORMED: live Cooper retrieval, real OAuth, browser end-to-end
-(tests/test_browser.py needs Chromium/Playwright).
+NOT IMPLEMENTED FROM THE 34-POINT SPECIFICATION:
+- Point 9 (complete node inventory): primitives are matched; object/array
+  nodes are not individually enumerated.
+- Point 10 (relationship classifications beyond .reference edges).
+- Point 13 (full occurrence layer with content hashes per occurrence).
+- Point 15 (regex/field-name/JSON-path search modes beyond substring).
+- Point 17 (PDF/DOCX/XLSX parsers, OCR) - no third-party libraries are used
+  by this app by design; browser-native extraction only.
+- Point 18 (structured non-JSON response representation).
+- Point 20 (complete pre-execution plan accounting with lifecycle states).
+- Point 22 (full developer lifecycle reconciliation by request ID).
+- Point 23 (401 pause-with-queue-preservation; controlled backoff) - the
+  401/429 halt remains, as previously agreed intentional.
+- Point 24 (pagination completeness report).
+- Point 26 (TAR import), Point 27 (ZIP64).
+- Point 28 (multiple export profiles), Point 29 (transactional storage),
+- Point 32 (streaming, Web Workers, IndexedDB-backed indexes).
+- Point 7 (structural discovery of valueUri/canonical/OID fields) - only
+  .reference and .url fields are followed.
+- engines/ folder restructure - kept current file layout to avoid breaking
+  a working app without browser testing; available on request.
+
+NOT PERFORMED: live Cooper retrieval, browser end-to-end testing
+(tests/test_browser.py requires Chromium/Playwright), real OAuth.
