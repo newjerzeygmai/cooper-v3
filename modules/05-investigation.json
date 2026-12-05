@@ -49,5 +49,5 @@
     "data-absent-reason",
     "ce-encounter-id"
   ],
-  "notes": "Editable preset terms for offline literal substring search; a match is not a decoded identifier or research relationship. Add, remove or replace terms freely in this editor."
+  "notes": "Editable preset terms for offline literal substring search; a match is not a decoded identifier or research relationship. Warning: short generic terms (Q0, Q1, Group, Library, Measure, Population, Criteria) will match many ordinary records. Add, remove or replace terms freely in this editor."
 }
