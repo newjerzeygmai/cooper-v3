@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "use": "sig",
+      "alg": "RS384",
+      "kid": "cooper-prod-7V0ymO1POax2jo7GSv1IQ-",
+      "n": "zgkSC3XsxfqNzG9W-Xo_VOdXD8tICnseOtyrXtSL-xkierJbbpgb2pIO9mPTckPFbK47lsBRUgc_4zmWMuoGctkCIQWr4CrLYqmxBnhVO3_N06zrJyUHlQSapU20LPq6X6_FhM-LkdIU_dlvPOieVpIuPBkocuhbY-boq9T88vJefr4UjD92Q9-9GEL8pCuPBHzvI2qr1wn5kNE9hNWQnAk_pivqz-WiYbaLD4Wricicpmw1mpKa8Ga0dHfJvEY-fyZDlYIOec8c-po_yMnGZxwlBsTaqOXCoZ6Eg0Gs9Y8iYj5cno7t-p3wwO8ew4tlNr7ZylTIrTrsYlp7YDuaEw",
+      "e": "AQAB"
+    }
+  ]
+}
